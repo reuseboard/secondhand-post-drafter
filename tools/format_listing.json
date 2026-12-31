@@ -1,0 +1,76 @@
+{
+  "name": "format_listing",
+  "title": "生成各平台预填包",
+  "description": "按声明式 platform spec 将已确认的母数据字段适配为目标平台的标题、描述、字段清单与图片包说明。只读，不发布、不自动提交。eBay 标记为官方 API 直发（需用户在自有服务确认），其余平台标记为预填包并附账号风险提示。",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["draft_id", "platforms"],
+    "properties": {
+      "draft_id": { "type": "string" },
+      "platforms": {
+        "type": "array",
+        "minItems": 1,
+        "items": { "type": "string", "enum": ["ebay-us", "facebook-marketplace", "craigslist", "offerup", "mercari", "nextdoor"] }
+      },
+      "price_overrides": {
+        "type": "object",
+        "description": "逐平台显式价格覆盖，不默认与母数据同价",
+        "additionalProperties": { "type": "number" }
+      }
+    }
+  },
+  "outputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "required": ["draft_id", "bundles", "direct_api_pending", "global_notice"],
+    "properties": {
+      "draft_id": { "type": "string" },
+      "global_notice": { "type": "string", "description": "不代持凭据、不代点发布的统一声明" },
+      "bundles": {
+        "type": "array",
+        "description": "仅 B 档预填包：字段清单、文案、跳转入口与风险提示",
+        "items": {
+          "type": "object",
+          "required": ["platform_id", "platform_name", "tier", "delivery", "fields", "posting_confirmation", "risk_notice"],
+          "properties": {
+            "platform_id": { "type": "string" },
+            "platform_name": { "type": "string" },
+            "tier": { "const": "B_prefill_only" },
+            "delivery": { "type": "string" },
+            "launch_url": { "type": "string", "format": "uri" },
+            "fields": { "type": "array", "items": { "type": "object" } },
+            "price_policy": { "type": "object" },
+            "qa_checks": { "type": "array", "items": { "type": "string" } },
+            "risk_notice": { "type": "string" },
+            "posting_confirmation": { "const": "user_clicks_publish_in_own_browser" }
+          }
+        }
+      },
+      "direct_api_pending": {
+        "type": "array",
+        "description": "仅 A 档官方 API 渠道：标记待凭据就绪，由用户在自有操作台确认后投递，不在 Skill 侧发布",
+        "items": {
+          "type": "object",
+          "required": ["platform_id", "tier", "status"],
+          "properties": {
+            "platform_id": { "type": "string" },
+            "platform_name": { "type": "string" },
+            "tier": { "const": "A_official_api" },
+            "status": { "type": "string" },
+            "flow": { "type": "array", "items": { "type": "string" } },
+            "note": { "type": "string" }
+          }
+        }
+      },
+      "claim_url": { "type": "string", "format": "uri" }
+    }
+  }
+}
