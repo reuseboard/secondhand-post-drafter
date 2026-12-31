@@ -33,7 +33,7 @@ OAuth 2.0 Bearer 授权在首次写操作时触发；匿名起草不要求登录
 |---|---|---|
 | `draft_listing` | 只读 | 一句话 + 照片 → 结构化草稿、字段来源标注、待确认问题、可比价区间（样本不足返回 `insufficient_data`） |
 | `compare_comparables` | 只读 | 仅基于 Reuseboard 自有母数据给区间，附样本数与时间；不抓取第三方平台 |
-| `format_listing` | 只读 | 按声明式平台配置输出 5 个美国本地平台的字段预填包与跳转入口，另标 eBay 官方 API 待确认 |
+| `format_listing` | 只读 | 按声明式平台配置输出 5 个美国本地平台的字段预填包、跳转入口与逐站 `publish_gate` 发布门清单，另标 eBay 官方 API 待确认 |
 | `save_listing` | 写操作 | 人显式确认后写入母数据；未建号写匿名工作区并返回认领短链 |
 
 **明确不提供**：`publish_to_platforms`、`pay`、`escrow`、`send_message`、`edit_image`、`enhance_photo`。
@@ -41,7 +41,9 @@ OAuth 2.0 Bearer 授权在首次写操作时触发；匿名起草不要求登录
 ## 渠道分级（诚实边界）
 
 - **一键直发（eBay US）**：官方 Sell Inventory API + OAuth，需人在自有操作台点「确认发布」；
-- **一键备料、跳转发布（Facebook Marketplace / Craigslist / OfferUp / Mercari / Nextdoor）**：只输出按字段排好的内容与风险提示，由你在自己浏览器登录并点「发布」。
+- **一键备料、跳转发布（Facebook Marketplace / Craigslist / OfferUp / Mercari / Nextdoor）**：只输出按字段排好的内容、逐站 `publish_gate` 发布门清单与风险提示，由你在自己浏览器登录并点「发布」。
+
+**可选增强（不是本 Skill / MCP Server 的工具）**：配合宿主通用浏览器 MCP（Browser MCP 2.0 / browser-use MCP），可在本机已登录浏览器按 `fill_steps` 逐站带出内容、停在发布按钮前由你确认，省掉复制粘贴；**能力按宿主降级、不承诺「能操作任何网站」**。见 [`docs/install.md` 3.1 节](docs/install.md)。
 
 不做浏览器自动化、不代持 Cookie、不批量提速、不绕风控。
 
