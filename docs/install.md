@@ -22,8 +22,8 @@ npx skills add reuseboard/secondhand-post-drafter
 ```
 
 - 传输：Streamable HTTP（SSE 已弃用，不提供）
-- 认证：OAuth 2.0 Bearer；`/.well-known/oauth-protected-resource` 提供元数据
-- 首次匿名起草无需登录；写操作（`save_listing`）与发布前需绑定自有账号
+- 认证：静态 Bearer（`Authorization` 头，token 由服务方带外发放）；`/.well-known/oauth-protected-resource` 提供资源元数据并明确「未实现 OAuth AS / 未启用 DCR」，不是 OAuth 授权码流程
+- 首次匿名起草无需登录；写操作（`save_listing`）要求人显式确认，未建号时落匿名 workspace、登录后可用认领短链找回；15 个客户端配置见 [`clients.md`](clients.md)
 
 ## 3. 按宿主能力降级
 
@@ -78,3 +78,11 @@ npx skills add reuseboard/secondhand-post-drafter
 ## 6. 验证工具描述质量（TDQS 口径）
 
 4 个工具的 `description` 按 Glama TDQS 的 Disambiguation / Naming Consistency / Completeness 写明：何时用、何时不要用（含第三方实时价等不适用情形）、输入来源、输出结构、失败语义（`insufficient_data` / `HUMAN_CONFIRM_REQUIRED`），以及与相邻工具的区别；工具数保持 4、注解与 `inputSchema` 不变。可在 MCP 客户端执行 `tools/list` 核对，或对照 `tools/*.json`。
+
+## 7. 相关文档
+
+- [`clients.md`](clients.md)：15 个客户端配置、Bearer 头注入、401 与 `-32601` 的预期行为
+- [`../SECURITY.md`](../SECURITY.md)：安全政策、凭据边界与漏洞披露
+- [`../llms.txt`](../llms.txt)：站点级 AI 可读说明（同源发布于 `https://reuseboard.com/llms.txt`）
+- [`capability-matrix.md`](capability-matrix.md)：工具权限、渠道分级与红线
+- [`site-guide.md`](site-guide.md)：操作台端点与逐步操作
