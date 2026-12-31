@@ -1,7 +1,7 @@
 {
   "name": "format_listing",
   "title": "生成各平台预填包",
-  "description": "按声明式 platform spec 将已确认的母数据字段适配为目标平台的标题、描述、字段清单与图片包说明，并为每个 B 档平台额外输出逐站发布门清单（publish_gate：按序字段步骤、发布前人工确认项、跳转入口、停在发布按钮前、B 档四条硬约束与账号风险提示）。只读，不发布、不自动提交。eBay 标记为官方 API 直发（需用户在自有服务确认），其余平台标记为预填包并附账号风险提示。",
+  "description": "何时用：字段已确认、需要按平台出可粘贴文案与字段清单时（第三步）。输入 draft_id + platforms（6 平台枚举）+ 可选 price_overrides（逐平台显式覆盖，不默认同价）；输出 bundles（仅 B 档）、direct_api_pending（A 档 eBay 待凭据）、global_notice。bundle 含标题/描述、字段清单、图片规则、跳转入口与逐站 publish_gate 发布门清单；publish_gate 含按表单顺序的 fill_steps（action 恒 human_fill_in_own_browser）、pre_publish_checks、launch_url、stop_before、四条硬约束与 risk_notice，为纯声明式数据、不含选择器/Cookie/自动提交指令。只读，不发布、不写库。",
   "annotations": {
     "readOnlyHint": true,
     "destructiveHint": false,
@@ -12,7 +12,10 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
     "additionalProperties": false,
-    "required": ["draft_id","platforms"],
+    "required": [
+      "draft_id",
+      "platforms"
+    ],
     "properties": {
       "draft_id": {
         "type": "string"
@@ -22,7 +25,14 @@
         "minItems": 1,
         "items": {
           "type": "string",
-          "enum": ["ebay-us","facebook-marketplace","craigslist","offerup","mercari","nextdoor"]
+          "enum": [
+            "ebay-us",
+            "facebook-marketplace",
+            "craigslist",
+            "offerup",
+            "mercari",
+            "nextdoor"
+          ]
         }
       },
       "price_overrides": {
@@ -37,7 +47,12 @@
   "outputSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
-    "required": ["draft_id","bundles","direct_api_pending","global_notice"],
+    "required": [
+      "draft_id",
+      "bundles",
+      "direct_api_pending",
+      "global_notice"
+    ],
     "properties": {
       "draft_id": {
         "type": "string"
@@ -141,7 +156,13 @@
                   "description": "按平台表单顺序排列的字段清单；action 恒为 human_fill_in_own_browser，不含选择器 / Cookie / 会话 / 自动提交指令",
                   "items": {
                     "type": "object",
-                    "required": ["seq","label","canonical_key","value","action"],
+                    "required": [
+                      "seq",
+                      "label",
+                      "canonical_key",
+                      "value",
+                      "action"
+                    ],
                     "properties": {
                       "seq": {
                         "type": "integer"
@@ -155,7 +176,11 @@
                       "value": {},
                       "value_type": {
                         "type": "string",
-                        "enum": ["text","list","object"]
+                        "enum": [
+                          "text",
+                          "list",
+                          "object"
+                        ]
                       },
                       "action": {
                         "const": "human_fill_in_own_browser"
@@ -251,7 +276,11 @@
         "description": "仅 A 档官方 API 渠道：标记待凭据就绪，由用户在自有操作台确认后投递，不在 Skill 侧发布",
         "items": {
           "type": "object",
-          "required": ["platform_id","tier","status"],
+          "required": [
+            "platform_id",
+            "tier",
+            "status"
+          ],
           "properties": {
             "platform_id": {
               "type": "string"

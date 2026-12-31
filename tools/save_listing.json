@@ -1,7 +1,7 @@
 {
   "name": "save_listing",
   "title": "确认后写入物品母数据",
-  "description": "仅在用户显式确认后，将草稿写入 Reuseboard 自有母数据（canonical_items）；未建号时写入匿名 workspace 并返回认领短链，发布环节再提醒建号。写操作，记录 audit_log；不发布到任何第三方平台，不生成支付或收款信息。",
+  "description": "何时用：用户逐项确认 price 与 condition 并明确要求保存时（最后一步），唯一写库工具。输入 confirmed_by_person 必须 true、confirmed_fields 至少含 price 与 condition，draft_id 或 draft_payload 至少其一；输出 item_id、owner_scope（未建号落 anonymous_workspace 并返回 claim_url）、audit_id、publish_url、open_questions、warnings。记录 audit_log 与 item_versions；不发布到任何第三方平台、不生成支付信息、不编辑图片。保存不等于发布。",
   "annotations": {
     "readOnlyHint": false,
     "destructiveHint": true,
@@ -12,50 +12,132 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
     "additionalProperties": false,
-    "required": ["confirmed_by_person", "confirmed_fields"],
+    "required": [
+      "confirmed_by_person",
+      "confirmed_fields"
+    ],
     "properties": {
-      "draft_id": { "type": "string", "description": "draft_listing 返回的草稿 ID；与 draft_payload 至少提供其一" },
+      "draft_id": {
+        "type": "string",
+        "description": "draft_listing 返回的草稿 ID；与 draft_payload 至少提供其一"
+      },
       "draft_payload": {
         "type": "object",
         "description": "宿主模型已从用户原话与照片提取、并经用户逐项确认的结构化字段；不提供则从服务端会话草稿读取",
         "properties": {
-          "title": { "type": "string", "minLength": 1 },
-          "description": { "type": "string" },
-          "category": { "type": "string" },
-          "condition": { "type": "string" },
-          "price_cents": { "type": "integer", "minimum": 0 },
-          "currency": { "type": "string", "default": "USD" },
-          "quantity": { "type": "integer", "minimum": 1 },
-          "location": { "type": "string" },
-          "fulfillment": { "type": "string", "enum": ["local_pickup", "shipping", "both"] },
-          "attributes": { "type": "object" },
-          "source_tags": { "type": "object", "description": "逐字段 user_text/photo/owned_library/inferred/unknown" },
-          "comparison": { "type": "object" },
-          "open_questions": { "type": "array", "items": { "type": "string" } },
-          "images": { "type": "array", "items": { "type": "object" } }
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string"
+          },
+          "price_cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "currency": {
+            "type": "string",
+            "default": "USD"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "location": {
+            "type": "string"
+          },
+          "fulfillment": {
+            "type": "string",
+            "enum": [
+              "local_pickup",
+              "shipping",
+              "both"
+            ]
+          },
+          "attributes": {
+            "type": "object"
+          },
+          "source_tags": {
+            "type": "object",
+            "description": "逐字段 user_text/photo/owned_library/inferred/unknown"
+          },
+          "comparison": {
+            "type": "object"
+          },
+          "open_questions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
         },
-        "required": ["title"]
+        "required": [
+          "title"
+        ]
       },
-      "confirmed_by_person": { "const": true, "description": "必须为 true；服务端强制校验，否则拒绝写入" },
+      "confirmed_by_person": {
+        "const": true,
+        "description": "必须为 true；服务端强制校验，否则拒绝写入"
+      },
       "confirmed_fields": {
         "type": "array",
         "minItems": 1,
-        "items": { "type": "string" },
+        "items": {
+          "type": "string"
+        },
         "description": "用户逐项确认写入母数据的字段键，至少包含 price 与 condition"
       },
-      "claim_to_user_id": { "type": "string", "description": "已建号用户提供自有 user_id；未提供则落匿名 workspace" }
+      "claim_to_user_id": {
+        "type": "string",
+        "description": "已建号用户提供自有 user_id；未提供则落匿名 workspace"
+      }
     }
   },
   "outputSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
-    "required": ["item_id", "owner_scope", "audit_id"],
+    "required": [
+      "item_id",
+      "owner_scope",
+      "audit_id"
+    ],
     "properties": {
-      "item_id": { "type": "string" },
-      "owner_scope": { "type": "string", "enum": ["anonymous_workspace", "user_id"] },
-      "audit_id": { "type": "string" },
-      "claim_url": { "type": "string", "format": "uri", "description": "匿名时返回带一次性绑定 token 的自有域名短链" },
-      "publish_url": { "type": "string", "format": "uri", "description": "自有操作台 /publish/:itemId" }
+      "item_id": {
+        "type": "string"
+      },
+      "owner_scope": {
+        "type": "string",
+        "enum": [
+          "anonymous_workspace",
+          "user_id"
+        ]
+      },
+      "audit_id": {
+        "type": "string"
+      },
+      "claim_url": {
+        "type": "string",
+        "format": "uri",
+        "description": "匿名时返回带一次性绑定 token 的自有域名短链"
+      },
+      "publish_url": {
+        "type": "string",
+        "format": "uri",
+        "description": "自有操作台 /publish/:itemId"
+      }
     }
   }
 }

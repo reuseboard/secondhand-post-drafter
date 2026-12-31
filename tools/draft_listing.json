@@ -1,7 +1,7 @@
 {
   "name": "draft_listing",
   "title": "起草二手闲置刊登草稿",
-  "description": "根据一句话描述与照片生成结构化二手刊登草稿，逐字段标注来源并列出待确认问题。只读，不写库、不发布、不估价定稿。照片中看不到的属性必须留空或列入 questions_to_confirm，不得猜测；可比价只在自有母数据有足够样本时给出区间，样本不足返回 insufficient_data。",
+  "description": "何时用：用户给一句话描述（可附照片引用）要起草刊登时的第一步。输入 user_text 必填、photo_refs 可选；输出 draft_id、逐字段 {value, source_tag, evidence}、questions_to_confirm、price_range（不足返回 insufficient_data）。source_tag ∈ user_text|photo|owned_library|inferred|unknown；照片看不到的属性留空或列待确认，不猜品牌型号成色；价格不接受 Agent 定稿。照片仅去 EXIF/GPS 与压缩、不 AI 美化、输入不留存。只读不写库；与 format_listing 区别是不做平台适配，与 save_listing 区别是不落母数据。",
   "annotations": {
     "readOnlyHint": true,
     "destructiveHint": false,
@@ -12,47 +12,120 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
     "additionalProperties": false,
-    "required": ["user_text"],
+    "required": [
+      "user_text"
+    ],
     "properties": {
-      "user_text": { "type": "string", "minLength": 1, "description": "用户原话，例如「卖掉这辆自行车，旧金山，最好这周出」" },
-      "photo_refs": { "type": "array", "items": { "type": "string" }, "description": "照片引用或上传后的 R2 对象键；仅去 EXIF/GPS 与压缩，不做 AI 美化" },
-      "region": { "type": "string", "enum": ["US"], "default": "US", "description": "预留扩展字段，首版固定 US" },
-      "currency": { "type": "string", "enum": ["USD"], "default": "USD" }
+      "user_text": {
+        "type": "string",
+        "minLength": 1,
+        "description": "用户原话，例如「卖掉这辆自行车，旧金山，最好这周出」"
+      },
+      "photo_refs": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "照片引用或上传后的 R2 对象键；仅去 EXIF/GPS 与压缩，不做 AI 美化"
+      },
+      "region": {
+        "type": "string",
+        "enum": [
+          "US"
+        ],
+        "default": "US",
+        "description": "预留扩展字段，首版固定 US"
+      },
+      "currency": {
+        "type": "string",
+        "enum": [
+          "USD"
+        ],
+        "default": "USD"
+      }
     }
   },
   "outputSchema": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
-    "required": ["draft_id", "fields", "questions_to_confirm", "source_policy"],
+    "required": [
+      "draft_id",
+      "fields",
+      "questions_to_confirm",
+      "source_policy"
+    ],
     "properties": {
-      "draft_id": { "type": "string", "description": "匿名 workspace 中的草稿 ID，不要求登录" },
+      "draft_id": {
+        "type": "string",
+        "description": "匿名 workspace 中的草稿 ID，不要求登录"
+      },
       "fields": {
         "type": "object",
         "description": "每个字段为 {value, source_tag, evidence}；source_tag ∈ user_text|photo|owned_library|inferred|unknown",
         "additionalProperties": {
           "type": "object",
-          "required": ["value", "source_tag"],
+          "required": [
+            "value",
+            "source_tag"
+          ],
           "properties": {
             "value": {},
-            "source_tag": { "type": "string", "enum": ["user_text", "photo", "owned_library", "inferred", "unknown"] },
-            "evidence": { "type": "string", "description": "原文摘录或照片说明，便于回查" }
+            "source_tag": {
+              "type": "string",
+              "enum": [
+                "user_text",
+                "photo",
+                "owned_library",
+                "inferred",
+                "unknown"
+              ]
+            },
+            "evidence": {
+              "type": "string",
+              "description": "原文摘录或照片说明，便于回查"
+            }
           }
         }
       },
       "price_range": {
         "type": "object",
         "properties": {
-          "low": { "type": "number" },
-          "high": { "type": "number" },
-          "currency": { "type": "string" },
-          "sample_count": { "type": "integer" },
-          "sample_as_of": { "type": "string", "format": "date" },
-          "insufficient_data": { "type": "boolean" }
+          "low": {
+            "type": "number"
+          },
+          "high": {
+            "type": "number"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "sample_count": {
+            "type": "integer"
+          },
+          "sample_as_of": {
+            "type": "string",
+            "format": "date"
+          },
+          "insufficient_data": {
+            "type": "boolean"
+          }
         }
       },
-      "questions_to_confirm": { "type": "array", "items": { "type": "string" } },
-      "source_policy": { "type": "string", "const": "no_fabrication_no_ai_image_edit" },
-      "claim_url": { "type": "string", "format": "uri", "description": "可选认领短链，仅带 draft_id" }
+      "questions_to_confirm": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "source_policy": {
+        "type": "string",
+        "const": "no_fabrication_no_ai_image_edit"
+      },
+      "claim_url": {
+        "type": "string",
+        "format": "uri",
+        "description": "可选认领短链，仅带 draft_id"
+      }
     }
   }
 }
