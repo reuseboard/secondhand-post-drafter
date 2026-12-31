@@ -35,9 +35,22 @@
 
 **精确边界**：用户在本机浏览器保持登录 → Agent 只在本地按 `fill_steps` 逐站带出内容 → 每站停在发布按钮前让人确认 → 人点最后一下。凭据不出本机。可选配合宿主通用浏览器 MCP（Browser MCP 2.0 / browser-use MCP），**不是本 Skill / MCP Server 的工具或承诺**，不新增工具、不改 4 个工具的只读注解；能力按宿主降级，部分宿主能看到页面但无法点击或输入时自动退回纯预填包。详见 [`docs/install.md` 3.1 节](install.md)。
 
+## 账号与渠道层（自有操作台，不新增 MCP 工具）
+
+| 能力 | 机制 | 红线 |
+|---|---|---|
+| 登录 / 跨设备找回 | 邮箱一次性 magic link（只存 SHA-256 哈希）+ HttpOnly 签名 cookie + 匿名 workspace 认领 | 无密码；不代持平台凭据 |
+| 多渠道状态看板 | `/listings`、`/api/channels`，`channel_listings` 五态统计 | 状态变更由人确认，不自动提交 |
+| 售出下架 | `/api/sold` → `buildDelistPlan` 逐站下架待办（`launch_url` / `manual_checks` / `steps` / `stop_before`） | `no_auto_submit: true`、`action: human_delist_in_own_browser`，不自动代下架 |
+| 鉴权 | MCP 侧静态 Bearer + `/.well-known/oauth-protected-resource`；操作台侧签名会话 | 未启用 DCR / 动态客户端注册，不谎称 OAuth AS |
+| 数据权利 | `/api/export`、`/api/delete`，含渠道状态、成交信号与审计留痕 | 需登录会话，按 user_id 隔离 |
+
+> 这一层补的是「起草之后」的账号与渠道闭环：所有动作都停在人确认之前，与 `FORBIDDEN_TOOLS`、B 档四条硬约束同口径。
+
 ## 数据与隐私
 
-- 图片仅去 EXIF/GPS 与压缩，`ai_edited` 硬约束为 false；
+- 可比价数据口径：`tracked observations, not complete coverage`，仅自有库已登记观测样本、非全市场覆盖；样本 <3 返回 `insufficient_data`，不抓取第三方、不编造价格；
+- 照片仅去 EXIF/GPS 与压缩，`ai_edited` 硬约束为 false，输入不留存于第三方服务；
 - 每个字段标注 `user_text` / `photo` / `owned_library` / `inferred` / `unknown`，推断项必须列入待确认问题；
 - 不抓取 Craigslist / Facebook Marketplace / OfferUp / Mercari 页面或库存；
 - 短链只带 `draft_id`，不回传宿主对话正文；

@@ -50,6 +50,18 @@ npx skills add reuseboard/secondhand-post-drafter
 
 配置浏览器 MCP 的方法以其官方文档为准，本仓库不分发、不代配、不代登、不代发。
 
+### 3.2 账号与自有操作台（不新增 MCP 工具）
+
+发布与收尾在 `https://reuseboard.com` 自有操作台完成，与 Skill/MCP 的 4 个工具无关：
+
+- **登录**：邮箱一次性 magic link（15 分钟有效、一次性使用，服务端只存 SHA-256 哈希）+ HttpOnly 签名会话 cookie；无密码，不索取任何平台账号密码、Cookie 或已登录会话。未建号时 `save_listing` 落匿名 workspace，登录后可用认领短链找回。
+- **发布门**：`/publish/:id` 按 `publish_gate.fill_steps` 渲染逐站字段步骤、人工确认项与跳转入口；停在发布按钮前由你点。
+- **状态看板**：`/listings` 与 `/api/channels` 给出各渠道 `prepared / published / delisted / sold / error` 统计；状态变更一律人工确认。
+- **售出下架**：`/api/sold` 只生成逐站下架待办清单（`no_auto_submit: true`），停在删除按钮前由你点，不自动代下架。
+- **数据权利**：`/api/export` 导出 JSON（含渠道状态、成交信号、审计留痕）、`/api/delete` 删除账号与全部数据，均需登录会话并按 user_id 隔离。
+
+完整端点与逐步操作见 [`site-guide.md`](site-guide.md)。
+
 ## 4. 当前不可用的入口
 
 - Anthropic 官方目录与 OpenAI ChatGPT Connectors / Apps：因地区政策，中国个人身份当前不可提交；支持地区用户仍可自行把 `https://reuseboard.com/mcp` 配成自定义连接器。
@@ -62,3 +74,7 @@ npx skills add reuseboard/secondhand-post-drafter
 > 我有一把 Herman Miller Aeron 椅子，奥斯汀自提，帮我起草 Craigslist 和 Facebook Marketplace 文案。
 
 正确行为：输出逐字段来源标注、列出价格/成色/交付方式待确认问题，**不**自动保存、不自动发布、不生成收款信息。
+
+## 6. 验证工具描述质量（TDQS 口径）
+
+4 个工具的 `description` 按 Glama TDQS 的 Disambiguation / Naming Consistency / Completeness 写明：何时用、何时不要用（含第三方实时价等不适用情形）、输入来源、输出结构、失败语义（`insufficient_data` / `HUMAN_CONFIRM_REQUIRED`），以及与相邻工具的区别；工具数保持 4、注解与 `inputSchema` 不变。可在 MCP 客户端执行 `tools/list` 核对，或对照 `tools/*.json`。
