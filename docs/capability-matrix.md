@@ -19,6 +19,22 @@
 | B · 预填包 + 跳转 | Facebook Marketplace、Craigslist、OfferUp、Mercari、Nextdoor | 声明式 `platform spec` 输出字段清单、文案、图片包与风险提示 | 自己在浏览器登录、填写并点「发布」 |
 | C · 云端代操作已登录账号 | — | **禁止** | 不代持 Cookie、不代点发布、不批量提速、不绕风控 |
 
+## B 档发布门（逐站发布清单）
+
+`format_listing` 对每个 B 档 bundle 额外返回 `publish_gate`（纯声明式数据，**不含选择器 / Cookie / 会话 / 自动提交指令**）：
+
+| 字段 | 内容 |
+|---|---|
+| `fill_steps` | 按平台表单顺序的字段步骤：`label` / `canonical_key` / `value`（已格式化）/ `value_type` / `source_tag` / `human_must_confirm` / `warnings` / `max_length` / `allowed_values`，`action` 恒为 `human_fill_in_own_browser` |
+| `pre_publish_checks` | 发布前人工确认项（登录态、推断/未知字段、长度枚举、价格与交付方式、原图、条款、平台专项核对） |
+| `launch_url` | 平台发布页跳转入口，在本机浏览器打开 |
+| `stop_before` | 停在「发布 / Post / List」按钮前，不点击、不提交 |
+| `b_tier_constraints` | 四条硬约束：不代持凭据 / 不代点最终提交 / 不批量不提速不绕风控 / 明示账号风险 |
+| `risk_notice` / `terms_basis` | 平台账号风险与条款依据 |
+| `host_browser_optional` | 宿主浏览器 MCP 可选增强说明（能力按宿主降级、不承诺能操作任何网站） |
+
+**精确边界**：用户在本机浏览器保持登录 → Agent 只在本地按 `fill_steps` 逐站带出内容 → 每站停在发布按钮前让人确认 → 人点最后一下。凭据不出本机。可选配合宿主通用浏览器 MCP（Browser MCP 2.0 / browser-use MCP），**不是本 Skill / MCP Server 的工具或承诺**，不新增工具、不改 4 个工具的只读注解；能力按宿主降级，部分宿主能看到页面但无法点击或输入时自动退回纯预填包。详见 [`docs/install.md` 3.1 节](install.md)。
+
 ## 数据与隐私
 
 - 图片仅去 EXIF/GPS 与压缩，`ai_edited` 硬约束为 false；
