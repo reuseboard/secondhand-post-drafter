@@ -1,0 +1,32 @@
+# Reuseboard Secondhand Post Drafter
+
+> Draft US secondhand listings and produce per-platform prefill packs. Remote MCP Server + open-format Skill (MIT).
+> Information only: no payments, no credential custody, no auto-publishing, no AI photo editing.
+
+## Endpoints
+- MCP: https://reuseboard.com/mcp (streamable-http, static Bearer)
+- Server Card: https://reuseboard.com/mcp/server-card
+- AI Catalog: https://reuseboard.com/.well-known/ai-catalog.json
+- Operator console: https://reuseboard.com
+- Repository: https://github.com/reuseboard/secondhand-post-drafter
+
+## Tools (4)
+- draft_listing (read): one sentence + photo -> structured draft with field provenance, open questions, comparable range
+- compare_comparables (read): own-library observations only; insufficient_data when sample < 3
+- format_listing (read): declarative platform specs -> prefill packs + publish_gate (fill_steps, pre_publish_checks, launch_url, stop_before)
+- save_listing (write): requires confirmed_by_person + audit log
+
+## Boundaries
+- Never registered: publish_to_platforms, pay, escrow, send_message, edit_image, enhance_photo
+- B tier: every fill_steps action is human_fill_in_own_browser; stop before the Publish button
+- Sold / delist: no_auto_submit=true, action=human_delist_in_own_browser
+- Auth: static Bearer token; no OAuth authorization server, DCR not enabled (oauth_dcr:false)
+- No cookies, sessions, passwords or logged-in browser state held on our side; no bulk / scheduled reposting, no anti-bot bypass
+
+## Docs
+- README: https://github.com/reuseboard/secondhand-post-drafter#readme
+- Install & client configs: docs/install.md, docs/clients.md
+- Capability matrix & compliance: docs/capability-matrix.md
+- Operator console guide: docs/site-guide.md
+- Tool schemas: tools/*.json
+- Security: SECURITY.md

@@ -25,7 +25,7 @@ npx skills add reuseboard/secondhand-post-drafter
 }
 ```
 
-OAuth 2.0 Bearer 授权在首次写操作时触发；匿名起草不要求登录。
+远程 MCP 使用**静态 Bearer token**（服务方带外发放，客户端在 `Authorization` 头注入）：不带 token 请求 `/mcp` 返回 401；**未实现 OAuth 授权服务器、未启用 DCR**（`oauth_dcr:false`），不是 OAuth 授权码流程。15 个客户端的配置写法见 [`docs/clients.md`](docs/clients.md)。匿名起草可在本地用 `SKILL.md` 完成；`save_listing` 写操作要求人显式确认，未建号时落匿名 workspace、登录后可用认领短链找回。
 
 ## 能做什么
 
@@ -85,9 +85,12 @@ Skill 负责触达与起草，账号、渠道状态与收尾在 `https://reusebo
 ## 文档
 
 - [`docs/install.md`](docs/install.md)：各宿主安装、能力降级与账号/操作台
+- [`docs/clients.md`](docs/clients.md)：15 个 MCP 客户端配置、Bearer 头注入与故障排查
 - [`docs/site-guide.md`](docs/site-guide.md)：操作台使用说明（登录 → 发布门 → 看板 → 售出下架 → 导出/删除）
 - [`docs/capability-matrix.md`](docs/capability-matrix.md)：工具权限、渠道分级与合规清单
 - [`tools/*.json`](tools/)：4 个工具的 JSON Schema 与 MCP 注解（描述按 TDQS 口径写明何时用 / 何时不用 / 输入输出 / 与相邻工具的区别）
+- [`SECURITY.md`](SECURITY.md)：安全政策、凭据边界与漏洞披露
+- [`llms.txt`](llms.txt)：站点级 AI 可读说明（同源发布于 `https://reuseboard.com/llms.txt`）
 
 ## 许可
 
